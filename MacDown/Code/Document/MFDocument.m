@@ -28,9 +28,11 @@
 @property (nonatomic, strong) NSButton *fitWidthButton;
 @property (nonatomic, strong) NSButton *fitWindowCheckbox;
 @property (nonatomic, strong) NSPopUpButton *modePopup;
-@property (nonatomic, strong) NSStackView *swatchRow;
-@property (nonatomic, strong) NSArray<NSColor *> *swatchColors;
+@property (nonatomic, strong) NSColorWell *colorWell;
+@property (nonatomic, strong) NSView *pageBar;
 @property (nonatomic, strong) WebView *printWebView; // offscreen for print
+@property (nonatomic) BOOL colorUndoPrepared;
+@property (nonatomic) NSInteger undoPageIndex;
 @end
 
 static NSImage *MFSymbol(NSString *name)
@@ -90,6 +92,43 @@ static NSImage *MFSymbol(NSString *name)
 
     NSView *content = window.contentView;
 
+    // Zoom controls must exist BEFORE the toolbar is attached (toolbar loads ZoomGroup immediately).
+    self.zoomLabel = [NSTextField labelWithString:@"100%"];
+    self.zoomLabel.alignment = NSTextAlignmentCenter;
+    self.zoomLabel.translatesAutoresizingMaskIntoConstraints = NO;
+    [self.zoomLabel.widthAnchor constraintEqualToConstant:48].active = YES;
+    self.zoomOutButton = [NSButton buttonWithTitle:@"−" target:self action:@selector(zoomOut:)];
+    self.zoomOutButton.bezelStyle = NSBezelStyleRounded;
+    self.zoomOutButton.toolTip = @"Zoom out (⌘−)";
+    self.zoomOutButton.keyEquivalent = @"-";
+    self.zoomOutButton.keyEquivalentModifierMask = NSEventModifierFlagCommand;
+    self.zoomInButton = [NSButton buttonWithTitle:@"+" target:self action:@selector(zoomIn:)];
+    self.zoomInButton.bezelStyle = NSBezelStyleRounded;
+    self.zoomInButton.toolTip = @"Zoom in (⌘+)";
+    self.zoomInButton.keyEquivalent = @"=";
+    self.zoomInButton.keyEquivalentModifierMask = NSEventModifierFlagCommand;
+    [self.zoomOutButton.widthAnchor constraintEqualToConstant:32].active = YES;
+    [self.zoomInButton.widthAnchor constraintEqualToConstant:32].active = YES;
+    self.zoomSlider = [[NSSlider alloc] initWithFrame:NSZeroRect];
+    self.zoomSlider.minValue = 0.35;
+    self.zoomSlider.maxValue = 3.0;
+    self.zoomSlider.doubleValue = 1.0;
+    self.zoomSlider.translatesAutoresizingMaskIntoConstraints = NO;
+    self.zoomSlider.target = self;
+    self.zoomSlider.action = @selector(zoomChanged:);
+    [self.zoomSlider.widthAnchor constraintEqualToConstant:110].active = YES;
+    self.fitWidthButton = [NSButton buttonWithTitle:@"Fit" target:self action:@selector(fitPageWidth:)];
+    self.fitWidthButton.bezelStyle = NSBezelStyleRounded;
+    self.fitWidthButton.toolTip = @"Fit page to window width (⌘0)";
+    self.fitWidthButton.keyEquivalent = @"0";
+    self.fitWidthButton.keyEquivalentModifierMask = NSEventModifierFlagCommand;
+    self.fitWindowCheckbox = [NSButton checkboxWithTitle:@""
+                                                  target:self
+                                                  action:@selector(toggleFitWindow:)];
+    self.fitWindowCheckbox.state = NSControlStateValueOn;
+    self.fitWindowCheckbox.toolTip = @"Zoom with window size";
+    self.fitWindowCheckbox.translatesAutoresizingMaskIntoConstraints = NO;
+
     NSToolbar *toolbar = [[NSToolbar alloc] initWithIdentifier:@"MyFormsToolbar"];
     toolbar.delegate = self;
     toolbar.displayMode = NSToolbarDisplayModeIconAndLabel;
@@ -133,109 +172,27 @@ static NSImage *MFSymbol(NSString *name)
     self.deleteButton.translatesAutoresizingMaskIntoConstraints = NO;
     self.deleteButton.bezelStyle = NSBezelStyleRounded;
 
-    self.pageLabel = [NSTextField labelWithString:@"Page 1 of 1"];
-    self.pageLabel.translatesAutoresizingMaskIntoConstraints = NO;
-    self.prevPageButton = [NSButton buttonWithTitle:@"← Prev" target:self action:@selector(prevPage:)];
-    self.nextPageButton = [NSButton buttonWithTitle:@"Next →" target:self action:@selector(nextPage:)];
-    self.addPageButton = [NSButton buttonWithTitle:@"Add page" target:self action:@selector(addPage:)];
-    for (NSButton *b in @[self.prevPageButton, self.nextPageButton, self.addPageButton]) {
-        b.translatesAutoresizingMaskIntoConstraints = NO;
-        b.bezelStyle = NSBezelStyleRounded;
+    // Little color well in the inspector — Minimal style opens a popover in-window (not the floating Colors panel).
+    self.colorWell = [[NSColorWell alloc] initWithFrame:NSMakeRect(0, 0, 44, 24)];
+    self.colorWell.translatesAutoresizingMaskIntoConstraints = NO;
+    self.colorWell.color = NSColor.textColor;
+    self.colorWell.continuous = YES;
+    self.colorWell.target = self;
+    self.colorWell.action = @selector(colorWellChanged:);
+    self.colorWell.toolTip = @"Text color";
+    if (@available(macOS 13.0, *)) {
+        self.colorWell.colorWellStyle = NSColorWellStyleMinimal;
     }
-    NSStackView *pageRow = [NSStackView stackViewWithViews:@[self.prevPageButton, self.nextPageButton]];
-    pageRow.orientation = NSUserInterfaceLayoutOrientationHorizontal;
-    pageRow.spacing = 6;
-    pageRow.translatesAutoresizingMaskIntoConstraints = NO;
-
-    self.zoomLabel = [NSTextField labelWithString:@"Zoom 100%"];
-    self.zoomLabel.translatesAutoresizingMaskIntoConstraints = NO;
-    self.zoomOutButton = [NSButton buttonWithTitle:@"−" target:self action:@selector(zoomOut:)];
-    self.zoomOutButton.bezelStyle = NSBezelStyleRounded;
-    self.zoomOutButton.toolTip = @"Zoom out (⌘−)";
-    self.zoomOutButton.keyEquivalent = @"-";
-    self.zoomOutButton.keyEquivalentModifierMask = NSEventModifierFlagCommand;
-    self.zoomInButton = [NSButton buttonWithTitle:@"+" target:self action:@selector(zoomIn:)];
-    self.zoomInButton.bezelStyle = NSBezelStyleRounded;
-    self.zoomInButton.toolTip = @"Zoom in (⌘+)";
-    self.zoomInButton.keyEquivalent = @"="; // ⌘= / ⌘+
-    self.zoomInButton.keyEquivalentModifierMask = NSEventModifierFlagCommand;
-    [self.zoomOutButton.widthAnchor constraintEqualToConstant:36].active = YES;
-    [self.zoomInButton.widthAnchor constraintEqualToConstant:36].active = YES;
-    self.zoomSlider = [[NSSlider alloc] initWithFrame:NSZeroRect];
-    self.zoomSlider.minValue = 0.35;
-    self.zoomSlider.maxValue = 3.0;
-    self.zoomSlider.doubleValue = 1.0;
-    self.zoomSlider.translatesAutoresizingMaskIntoConstraints = NO;
-    self.zoomSlider.target = self;
-    self.zoomSlider.action = @selector(zoomChanged:);
-    [self.zoomSlider.widthAnchor constraintEqualToConstant:140].active = YES;
-    NSStackView *zoomRow = [NSStackView stackViewWithViews:@[ self.zoomOutButton, self.zoomSlider, self.zoomInButton ]];
-    zoomRow.orientation = NSUserInterfaceLayoutOrientationHorizontal;
-    zoomRow.spacing = 6;
-    zoomRow.translatesAutoresizingMaskIntoConstraints = NO;
-
-    self.fitWidthButton = [NSButton buttonWithTitle:@"Fit page to window" target:self action:@selector(fitPageWidth:)];
-    self.fitWidthButton.translatesAutoresizingMaskIntoConstraints = NO;
-    self.fitWidthButton.bezelStyle = NSBezelStyleRounded;
-    self.fitWidthButton.toolTip = @"Zoom so the page fills the window width (⌘0)";
-    self.fitWidthButton.keyEquivalent = @"0";
-    self.fitWidthButton.keyEquivalentModifierMask = NSEventModifierFlagCommand;
-
-    self.fitWindowCheckbox = [NSButton checkboxWithTitle:@"Zoom with window size"
-                                                  target:self
-                                                  action:@selector(toggleFitWindow:)];
-    self.fitWindowCheckbox.translatesAutoresizingMaskIntoConstraints = NO;
-    self.fitWindowCheckbox.state = NSControlStateValueOn; // widen window → bigger page
-    self.fitWindowCheckbox.toolTip = @"When on, resizing the window zooms the page so text stays readable";
-
-    // In-panel color swatches (no floating Colors window)
-    NSArray<NSColor *> *swatches = @[
-        NSColor.blackColor,
-        NSColor.darkGrayColor,
-        [NSColor colorWithSRGBRed:0.75 green:0.1 blue:0.1 alpha:1],
-        [NSColor colorWithSRGBRed:0.1 green:0.35 blue:0.75 alpha:1],
-        [NSColor colorWithSRGBRed:0.1 green:0.55 blue:0.25 alpha:1],
-        [NSColor colorWithSRGBRed:0.85 green:0.45 blue:0.05 alpha:1],
-        [NSColor colorWithSRGBRed:0.45 green:0.2 blue:0.65 alpha:1],
-        NSColor.whiteColor,
-    ];
-    NSMutableArray *swatchButtons = [NSMutableArray array];
-    for (NSColor *c in swatches) {
-        NSImage *swatch = [NSImage imageWithSize:NSMakeSize(22, 22) flipped:NO drawingHandler:^BOOL(NSRect dst) {
-            [c setFill];
-            [[NSBezierPath bezierPathWithRoundedRect:NSInsetRect(dst, 1, 1) xRadius:3 yRadius:3] fill];
-            [[NSColor separatorColor] setStroke];
-            NSBezierPath *stroke = [NSBezierPath bezierPathWithRoundedRect:NSInsetRect(dst, 1, 1) xRadius:3 yRadius:3];
-            stroke.lineWidth = 1;
-            [stroke stroke];
-            return YES;
-        }];
-        NSButton *b = [NSButton buttonWithImage:swatch target:self action:@selector(pickSwatch:)];
-        b.bordered = NO;
-        b.toolTip = @"Text color";
-        b.tag = (NSInteger)swatchButtons.count;
-        b.translatesAutoresizingMaskIntoConstraints = NO;
-        [b.widthAnchor constraintEqualToConstant:28].active = YES;
-        [b.heightAnchor constraintEqualToConstant:28].active = YES;
-        [swatchButtons addObject:b];
-    }
-    self.swatchColors = swatches;
-    self.swatchRow = [NSStackView stackViewWithViews:swatchButtons];
-    self.swatchRow.orientation = NSUserInterfaceLayoutOrientationHorizontal;
-    self.swatchRow.spacing = 6;
-    self.swatchRow.translatesAutoresizingMaskIntoConstraints = NO;
+    [self.colorWell.widthAnchor constraintEqualToConstant:44].active = YES;
+    [self.colorWell.heightAnchor constraintEqualToConstant:24].active = YES;
 
     NSStackView *stack = [NSStackView stackViewWithViews:@[
         [NSTextField labelWithString:@"Mode"], self.modePopup,
         self.gridButton,
-        [NSTextField labelWithString:@"Pages"],
-        self.pageLabel, pageRow, self.addPageButton,
-        [NSTextField labelWithString:@"Zoom (view only)"],
-        self.zoomLabel, zoomRow, self.fitWidthButton, self.fitWindowCheckbox,
         self.inspectorLabel,
         self.keyField, self.requiredButton,
         [NSTextField labelWithString:@"Text color"],
-        self.swatchRow,
+        self.colorWell,
         self.fitButton,
         self.deleteButton,
     ]];
@@ -260,14 +217,49 @@ static NSImage *MFSymbol(NSString *name)
     self.canvas.delegate = self;
     self.scrollView.documentView = self.canvas;
 
+    // Page chrome along the bottom of the canvas (Publisher-style).
+    self.pageLabel = [NSTextField labelWithString:@"Page 1 of 1"];
+    self.pageLabel.translatesAutoresizingMaskIntoConstraints = NO;
+    self.pageLabel.alignment = NSTextAlignmentCenter;
+    self.prevPageButton = [NSButton buttonWithTitle:@"← Prev" target:self action:@selector(prevPage:)];
+    self.nextPageButton = [NSButton buttonWithTitle:@"Next →" target:self action:@selector(nextPage:)];
+    self.addPageButton = [NSButton buttonWithTitle:@"Add page" target:self action:@selector(addPage:)];
+    for (NSButton *b in @[self.prevPageButton, self.nextPageButton, self.addPageButton]) {
+        b.translatesAutoresizingMaskIntoConstraints = NO;
+        b.bezelStyle = NSBezelStyleRounded;
+    }
+    NSStackView *pageRow = [NSStackView stackViewWithViews:@[
+        self.prevPageButton, self.pageLabel, self.nextPageButton, self.addPageButton
+    ]];
+    pageRow.orientation = NSUserInterfaceLayoutOrientationHorizontal;
+    pageRow.spacing = 10;
+    pageRow.alignment = NSLayoutAttributeCenterY;
+    pageRow.translatesAutoresizingMaskIntoConstraints = NO;
+    [self.pageLabel.widthAnchor constraintGreaterThanOrEqualToConstant:100].active = YES;
+
+    self.pageBar = [[NSView alloc] initWithFrame:NSZeroRect];
+    self.pageBar.translatesAutoresizingMaskIntoConstraints = NO;
+    self.pageBar.wantsLayer = YES;
+    self.pageBar.layer.backgroundColor = NSColor.controlBackgroundColor.CGColor;
+    [self.pageBar addSubview:pageRow];
+
     [content addSubview:self.scrollView];
+    [content addSubview:self.pageBar];
     [content addSubview:inspector];
 
     [NSLayoutConstraint activateConstraints:@[
         [self.scrollView.leadingAnchor constraintEqualToAnchor:content.leadingAnchor],
         [self.scrollView.topAnchor constraintEqualToAnchor:content.topAnchor],
-        [self.scrollView.bottomAnchor constraintEqualToAnchor:content.bottomAnchor],
         [self.scrollView.trailingAnchor constraintEqualToAnchor:inspector.leadingAnchor],
+        [self.scrollView.bottomAnchor constraintEqualToAnchor:self.pageBar.topAnchor],
+
+        [self.pageBar.leadingAnchor constraintEqualToAnchor:content.leadingAnchor],
+        [self.pageBar.trailingAnchor constraintEqualToAnchor:inspector.leadingAnchor],
+        [self.pageBar.bottomAnchor constraintEqualToAnchor:content.bottomAnchor],
+        [self.pageBar.heightAnchor constraintEqualToConstant:40],
+        [pageRow.centerXAnchor constraintEqualToAnchor:self.pageBar.centerXAnchor],
+        [pageRow.centerYAnchor constraintEqualToAnchor:self.pageBar.centerYAnchor],
+
         [inspector.trailingAnchor constraintEqualToAnchor:content.trailingAnchor],
         [inspector.topAnchor constraintEqualToAnchor:content.topAnchor],
         [inspector.bottomAnchor constraintEqualToAnchor:content.bottomAnchor],
@@ -289,6 +281,11 @@ static NSImage *MFSymbol(NSString *name)
     self.scrollView.postsFrameChangedNotifications = YES;
     dispatch_async(dispatch_get_main_queue(), ^{
         MPAttachWindowToDocumentTabGroup(window);
+        // Autosaved frames can land off-screen after display changes — pull back if needed.
+        NSRect visible = NSScreen.mainScreen.visibleFrame;
+        if (!NSIntersectsRect(window.frame, visible))
+            [window center];
+        [window makeKeyAndOrderFront:nil];
         [window makeFirstResponder:self.canvas];
         [self fitPageWidth:nil]; // start readable in the window
     });
@@ -305,7 +302,7 @@ static NSImage *MFSymbol(NSString *name)
 {
     return @[ @"AddText", @"AddField", @"AddShape", @"AddImage", @"DeleteBox",
               NSToolbarSpaceItemIdentifier,
-              @"ZoomOut", @"ZoomIn", @"FitWidth",
+              @"ZoomGroup",
               NSToolbarFlexibleSpaceItemIdentifier,
               @"OpenAsMD", @"ExportMD", @"PrintForm" ];
 }
@@ -341,21 +338,20 @@ static NSImage *MFSymbol(NSString *name)
         item.toolTip = @"Delete selected box (Delete key)";
         item.image = MFSymbol(@"trash");
         item.action = @selector(deleteSelected:);
-    } else if ([itemIdentifier isEqualToString:@"ZoomOut"]) {
-        item.label = @"Zoom −";
-        item.toolTip = @"Zoom out (⌘−)";
-        item.image = MFSymbol(@"minus.magnifyingglass");
-        item.action = @selector(zoomOut:);
-    } else if ([itemIdentifier isEqualToString:@"ZoomIn"]) {
-        item.label = @"Zoom +";
-        item.toolTip = @"Zoom in (⌘+)";
-        item.image = MFSymbol(@"plus.magnifyingglass");
-        item.action = @selector(zoomIn:);
-    } else if ([itemIdentifier isEqualToString:@"FitWidth"]) {
-        item.label = @"Fit";
-        item.toolTip = @"Fit page to window width (⌘0). With “Zoom with window size”, dragging the window wider zooms in.";
-        item.image = MFSymbol(@"arrow.up.left.and.arrow.down.right");
-        item.action = @selector(fitPageWidth:);
+    } else if ([itemIdentifier isEqualToString:@"ZoomGroup"]) {
+        item.label = @"Zoom";
+        item.toolTip = @"Zoom the page view (⌘− / ⌘+ / ⌘0). Checkbox keeps zoom following the window size.";
+        if (self.zoomOutButton && self.zoomSlider && self.zoomInButton
+            && self.zoomLabel && self.fitWidthButton && self.fitWindowCheckbox) {
+            NSStackView *zoomGroup = [NSStackView stackViewWithViews:@[
+                self.zoomOutButton, self.zoomSlider, self.zoomInButton,
+                self.zoomLabel, self.fitWidthButton, self.fitWindowCheckbox
+            ]];
+            zoomGroup.orientation = NSUserInterfaceLayoutOrientationHorizontal;
+            zoomGroup.spacing = 4;
+            zoomGroup.alignment = NSLayoutAttributeCenterY;
+            item.view = zoomGroup;
+        }
     } else if ([itemIdentifier isEqualToString:@"OpenAsMD"]) {
         item.label = @"As Markdown";
         item.toolTip = @"Open this form as a classic editable Markdown document";
@@ -429,9 +425,37 @@ static NSImage *MFSymbol(NSString *name)
     [self refreshPageLabel];
 }
 
+- (void)prepareUndoSnapshotNamed:(NSString *)name
+{
+    if (self.undoManager.isUndoing || self.undoManager.isRedoing)
+        return;
+    NSDictionary *snapshot = [self.formModel.JSONDictionary copy];
+    self.undoPageIndex = self.canvas.pageIndex;
+    [[self.undoManager prepareWithInvocationTarget:self] restoreModelSnapshot:snapshot
+                                                                     pageIndex:self.undoPageIndex];
+    if (name.length)
+        [self.undoManager setActionName:name];
+}
+
+- (void)restoreModelSnapshot:(NSDictionary *)snapshot pageIndex:(NSInteger)pageIndex
+{
+    NSDictionary *current = [self.formModel.JSONDictionary copy];
+    NSInteger currentPage = self.canvas.pageIndex;
+    [[self.undoManager prepareWithInvocationTarget:self] restoreModelSnapshot:current
+                                                                     pageIndex:currentPage];
+    [self.formModel replaceContentsWithJSONDictionary:snapshot];
+    self.canvas.model = self.formModel;
+    self.canvas.pageIndex = MIN(MAX(pageIndex, 0), (NSInteger)self.formModel.pages.count - 1);
+    [self.canvas reloadFromModel];
+    [self refreshPageLabel];
+    self.colorUndoPrepared = NO;
+    [self updateChangeCount:NSChangeDone];
+}
+
 - (void)addPage:(id)sender
 {
     if (self.editingMode != MFDocumentModeDesign) return;
+    [self prepareUndoSnapshotNamed:@"Add Page"];
     [self.formModel addPage];
     self.canvas.pageIndex = (NSInteger)self.formModel.pages.count - 1;
     [self.canvas reloadFromModel];
@@ -448,6 +472,7 @@ static NSImage *MFSymbol(NSString *name)
 - (void)addTextBox:(id)sender
 {
     if (self.editingMode != MFDocumentModeDesign) return;
+    [self prepareUndoSnapshotNamed:@"Add Text"];
     [self.formModel addTextBoxOnPage:self.activePage frame:NSMakeRect(72, 72, 240, 60)];
     [self.canvas reloadFromModel];
     [self refreshPageLabel];
@@ -457,6 +482,7 @@ static NSImage *MFSymbol(NSString *name)
 - (void)addField:(id)sender
 {
     if (self.editingMode != MFDocumentModeDesign) return;
+    [self prepareUndoSnapshotNamed:@"Add Field"];
     [self.formModel addFieldOnPage:self.activePage
                              frame:NSMakeRect(72, 160, 280, 32)
                                key:[NSString stringWithFormat:@"field_%ld", (long)self.formModel.allFields.count + 1]
@@ -469,6 +495,7 @@ static NSImage *MFSymbol(NSString *name)
 - (void)addShape:(id)sender
 {
     if (self.editingMode != MFDocumentModeDesign) return;
+    [self prepareUndoSnapshotNamed:@"Add Shape"];
     [self.formModel addShapeOnPage:self.activePage frame:NSMakeRect(72, 220, 200, 80)];
     [self.canvas reloadFromModel];
     [self updateChangeCount:NSChangeDone];
@@ -477,6 +504,7 @@ static NSImage *MFSymbol(NSString *name)
 - (void)addImage:(id)sender
 {
     if (self.editingMode != MFDocumentModeDesign) return;
+    [self prepareUndoSnapshotNamed:@"Add Image"];
     [self.formModel addImageOnPage:self.activePage
                              frame:NSMakeRect(72, 320, 160, 120)
                       relativePath:@"media/placeholder.png"];
@@ -488,24 +516,21 @@ static NSImage *MFSymbol(NSString *name)
 {
     MFElement *e = self.canvas.selectedElement;
     if (!e || e.kind != MFElementKindField) return;
+    [self prepareUndoSnapshotNamed:@"Field Properties"];
     e.fieldKey = self.keyField.stringValue;
     e.fieldRequired = (self.requiredButton.state == NSControlStateValueOn);
     [self updateChangeCount:NSChangeDone];
 }
 
-- (void)pickSwatch:(NSButton *)sender
+- (void)colorWellChanged:(NSColorWell *)sender
 {
-    if (sender.tag < 0 || sender.tag >= (NSInteger)self.swatchColors.count)
+    if (!self.canvas.selectedElement)
         return;
-    MFElement *e = self.canvas.selectedElement;
-    if (!e) {
-        NSAlert *alert = [[NSAlert alloc] init];
-        alert.messageText = @"Select a text box or field first";
-        [alert runModal];
-        return;
+    if (!self.colorUndoPrepared) {
+        [self prepareUndoSnapshotNamed:@"Text Color"];
+        self.colorUndoPrepared = YES;
     }
-    e.textColor = self.swatchColors[sender.tag];
-    [self.canvas reloadFromModel];
+    [self.canvas applySelectedTextColor:sender.color];
     [self updateChangeCount:NSChangeDone];
 }
 
@@ -523,7 +548,7 @@ static NSImage *MFSymbol(NSString *name)
 - (void)refreshZoomLabel
 {
     self.zoomLabel.stringValue =
-        [NSString stringWithFormat:@"Zoom %.0f%%", self.canvas.zoomScale * 100.0];
+        [NSString stringWithFormat:@"%.0f%%", self.canvas.zoomScale * 100.0];
     self.zoomSlider.doubleValue = self.canvas.zoomScale;
 }
 
@@ -634,6 +659,11 @@ static NSImage *MFSymbol(NSString *name)
 
 #pragma mark - Canvas delegate
 
+- (void)pageCanvas:(MFPageCanvasView *)canvas prepareUndoWithActionName:(NSString *)name
+{
+    [self prepareUndoSnapshotNamed:name];
+}
+
 - (void)pageCanvasDidChangeModel:(MFPageCanvasView *)canvas
 {
     [self refreshPageLabel];
@@ -642,10 +672,13 @@ static NSImage *MFSymbol(NSString *name)
 
 - (void)pageCanvas:(MFPageCanvasView *)canvas didSelectElement:(MFElement *)element
 {
+    self.colorUndoPrepared = NO;
     if (!element) {
-        self.inspectorLabel.stringValue = @"Click a box to select.\nClick again (or Return) to type.\nDrag the edge to move · corner to resize.\nDelete key removes box.";
+        self.inspectorLabel.stringValue = @"Click a box to select.\nClick again (or Return) to type.\nDrag the edge to move · corner to resize.\n⌘Z undoes · Delete removes box.";
         return;
     }
+    if (element.textColor)
+        self.colorWell.color = element.textColor;
     if (element.kind == MFElementKindField) {
         self.inspectorLabel.stringValue = [NSString stringWithFormat:@"Field (%@)",
                                            element.fieldType == MFFieldTypeDate ? @"date" :
@@ -654,7 +687,7 @@ static NSImage *MFSymbol(NSString *name)
         self.keyField.stringValue = element.fieldKey ?: @"";
         self.requiredButton.state = element.fieldRequired ? NSControlStateValueOn : NSControlStateValueOff;
     } else {
-        self.inspectorLabel.stringValue = MFElementKindField == element.kind ? @"Field" :
+        self.inspectorLabel.stringValue =
             (element.kind == MFElementKindShape ? @"Shape" :
              element.kind == MFElementKindImage ? @"Image" : @"Text box");
     }

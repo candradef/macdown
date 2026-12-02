@@ -111,4 +111,25 @@
     XCTAssertNotNil(m, @"%@", error);
 }
 
+- (void)testJSONSnapshotRoundTripForUndo
+{
+    MFDocumentModel *m = [MFDocumentModel blankLetterDocument];
+    m.title = @"Before";
+    [m addTextBoxOnPage:m.pages.firstObject frame:NSMakeRect(10, 10, 100, 40)].text = @"Hello";
+    NSDictionary *snap = [m.JSONDictionary copy];
+
+    [m addShapeOnPage:m.pages.firstObject frame:NSMakeRect(20, 20, 50, 50)];
+    m.title = @"After";
+    XCTAssertEqual(m.pages.firstObject.elements.count, 2u);
+
+    [m replaceContentsWithJSONDictionary:snap];
+    XCTAssertEqualObjects(m.title, @"Before");
+    XCTAssertEqual(m.pages.firstObject.elements.count, 1u);
+    XCTAssertEqualObjects(m.pages.firstObject.elements.firstObject.text, @"Hello");
+
+    MFDocumentModel *rebuilt = [MFDocumentModel modelWithJSONDictionary:snap];
+    XCTAssertEqualObjects(rebuilt.title, @"Before");
+    XCTAssertEqual(rebuilt.pages.firstObject.elements.count, 1u);
+}
+
 @end

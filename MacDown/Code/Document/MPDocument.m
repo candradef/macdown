@@ -1651,6 +1651,7 @@ static void (^MPGetPreviewLoadingCompletionHandler(MPDocument *doc))()
 
     [self.highlighter activate];
     self.editor.automaticLinkDetectionEnabled = NO;
+    self.editor.allowsUndo = YES; // Edit → Undo / ⌘Z while typing markdown
 }
 
 - (void)adjustEditorInsets

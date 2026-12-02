@@ -121,11 +121,11 @@ Unit: `MFDocumentModelTests` (serialize, fields, HTML, markdown, sample fixture)
 
 1. File → **New Form** (or ⌘⇧N) → Design mode page canvas appears with **grid** + margin guides.
 2. Toolbar shows SF Symbol icons for **Text** / **Field** / **Shape** / **Image** / markdown / print.
-3. Select a text box → click a **color swatch** in the right inspector (no floating Colors window) → text color updates.
+3. Select a text box → use the inspector **color well** (popover stays in the form window) → text color updates.
 4. Type in a heading box → box **grows**; or use **Fit box to text**. Drag the **blue corner** to resize manually. **Drag the edge** to move; **click again** (or Return / double-click) to type inside a selected box.
-5. Select a box → **Delete** toolbar / **Delete box** / Delete key removes it.
-6. Long convert: inspector shows **Page N of M** with **Prev/Next** (and **Add page**).
-7. **Zoom − / Zoom +** (toolbar or inspector), slider, trackpad pinch, or **⌘− / ⌘+ / ⌘0**. With **Zoom with window size** on (default), widening the window zooms the Letter page so text stays readable on a large display.
+5. Select a box → **Delete** toolbar / **Delete box** / Delete key removes it. **⌘Z** / Edit → Undo restores move, delete, add, color, etc.; **⇧⌘Z** redoes.
+6. Long convert: **bottom page bar** shows **Page N of M** with **Prev/Next** and **Add page**.
+7. Toolbar **zoom** group (− / slider / + / Fit / window-follow checkbox), trackpad pinch, or **⌘− / ⌘+ / ⌘0**. With window-follow on (default), widening the window zooms the Letter page.
 8. Select a field → set key + Required → persists after save/reopen.
 8. Save as `/tmp/demo.myforms` → reopen → elements restored.
 
@@ -149,9 +149,10 @@ Pass: fill → required gate → print; template stays blank; markdown export wo
 ## 0.2.2 — Classic markdown still works
 
 1. File → **New Markdown Document** → classic MacDown editor/preview.
-2. Open `Tools/test-fixtures/sample-markdown.md` → preview OK; tabs still behave (0.1.7).
+2. Type / edit text → **⌘Z** undoes typing; **⇧⌘Z** redoes (Edit menu Undo/Redo).
+3. Open `Tools/test-fixtures/sample-markdown.md` → preview OK; tabs still behave (0.1.7).
 
-Pass: markdown path unchanged beside MyForms docs.
+Pass: markdown path unchanged beside MyForms docs; undo works in the editor.
 
 ---
 
@@ -160,10 +161,9 @@ Pass: markdown path unchanged beside MyForms docs.
 Unit: `MFMarkdownImporterTests` (import + round-trip export).
 
 1. Open `Tools/test-fixtures/sample-markdown.md` (classic preview).
-2. File → **Convert Front Markdown to Form** → editable `.myforms` canvas opens with headings/text boxes (Design mode).
+2. File → **Convert Markdown to Form…** → editable `.myforms` canvas opens with headings/text boxes (Design mode). With no `.md` frontmost, the same item shows an Open panel to pick a file.
 3. Edit a text box on the canvas → toolbar **As Markdown** → classic MacDown window opens with updated content (headings preserved where possible).
-4. File → **Convert Markdown to Form…** → pick any `.md` → same conversion via open panel.
-5. On a form, toolbar **Save .md** writes a markdown file without replacing the `.myforms`.
+4. On a form, toolbar **Save .md** writes a markdown file without replacing the `.myforms`.
 
 Pass: both directions work; original `.md` left unchanged unless you save over it.
 

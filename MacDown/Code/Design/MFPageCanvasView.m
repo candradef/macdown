@@ -53,6 +53,7 @@ static const CGFloat kMFHandle = 14;
 @property (nonatomic) NSPoint dragStart;
 @property (nonatomic) NSRect frameAtDragStart;
 @property (nonatomic) BOOL resizing;
+@property (nonatomic) BOOL geometryUndoPrepared;
 - (void)growToFitTextAnimated:(BOOL)animated;
 - (void)beginEditingText;
 @end
@@ -154,6 +155,7 @@ static const CGFloat kMFHandle = 14;
     tv.delegate = self;
     tv.editable = editableField || designEditText;
     tv.selectable = YES;
+    tv.allowsUndo = YES; // ⌘Z while typing in a box
     tv.drawsBackground = NO;
     tv.richText = NO;
     tv.importsGraphics = NO;
@@ -166,6 +168,8 @@ static const CGFloat kMFHandle = 14;
 
 - (void)toggleCheckbox:(NSButton *)sender
 {
+    if ([self.canvas.delegate respondsToSelector:@selector(pageCanvas:prepareUndoWithActionName:)])
+        [self.canvas.delegate pageCanvas:self.canvas prepareUndoWithActionName:@"Checkbox"];
     self.element.text = (sender.state == NSControlStateValueOn) ? @"1" : @"0";
     [self.canvas.delegate pageCanvasDidChangeModel:self.canvas];
 }
@@ -278,12 +282,19 @@ static const CGFloat kMFHandle = 14;
         [self.window makeFirstResponder:self]; // leave edit so edge-drag can move
     self.dragStart = event.locationInWindow;
     self.frameAtDragStart = self.frame;
+    self.geometryUndoPrepared = NO;
 }
 
 - (void)mouseDragged:(NSEvent *)event
 {
     if (self.mode == MFDocumentModeFill)
         return;
+    if (!self.geometryUndoPrepared) {
+        self.geometryUndoPrepared = YES;
+        NSString *name = self.resizing ? @"Resize" : @"Move";
+        if ([self.canvas.delegate respondsToSelector:@selector(pageCanvas:prepareUndoWithActionName:)])
+            [self.canvas.delegate pageCanvas:self.canvas prepareUndoWithActionName:name];
+    }
     NSPoint cur = event.locationInWindow;
     CGFloat dx = cur.x - self.dragStart.x;
     CGFloat dy = cur.y - self.dragStart.y;
@@ -306,10 +317,11 @@ static const CGFloat kMFHandle = 14;
 
 - (void)mouseUp:(NSEvent *)event
 {
-    if (self.mode == MFDocumentModeDesign) {
+    if (self.mode == MFDocumentModeDesign && self.geometryUndoPrepared) {
         [self syncFrameToElement];
         [self.canvas.delegate pageCanvasDidChangeModel:self.canvas];
     }
+    self.geometryUndoPrepared = NO;
 }
 
 - (void)syncFrameToElement
@@ -464,6 +476,20 @@ static const CGFloat kMFHandle = 14;
     [self.delegate pageCanvas:self didSelectElement:element];
 }
 
+- (void)applySelectedTextColor:(NSColor *)color
+{
+    if (!self.selectedElement || !color)
+        return;
+    self.selectedElement.textColor = color;
+    for (NSView *v in self.pageView.subviews) {
+        if (![v isKindOfClass:[MFElementView class]])
+            continue;
+        MFElementView *ev = (MFElementView *)v;
+        if (ev.element == self.selectedElement && ev.editor)
+            ev.editor.textColor = color;
+    }
+}
+
 - (void)fitSelectedElementToContent
 {
     if (!self.selectedElement)
@@ -473,6 +499,8 @@ static const CGFloat kMFHandle = 14;
             continue;
         MFElementView *ev = (MFElementView *)v;
         if (ev.element == self.selectedElement) {
+            if ([self.delegate respondsToSelector:@selector(pageCanvas:prepareUndoWithActionName:)])
+                [self.delegate pageCanvas:self prepareUndoWithActionName:@"Fit to Text"];
             [ev growToFitTextAnimated:YES];
             [self.delegate pageCanvasDidChangeModel:self];
             break;
@@ -493,6 +521,8 @@ static const CGFloat kMFHandle = 14;
             return NO;
     }
     MFElement *el = self.selectedElement;
+    if ([self.delegate respondsToSelector:@selector(pageCanvas:prepareUndoWithActionName:)])
+        [self.delegate pageCanvas:self prepareUndoWithActionName:@"Delete"];
     if (![self.model removeElement:el])
         return NO;
     self.selectedElement = nil;

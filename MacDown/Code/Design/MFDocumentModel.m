@@ -414,6 +414,30 @@ static MFFieldType MFFieldTypeFromString(NSString *s)
     };
 }
 
++ (instancetype)modelWithJSONDictionary:(NSDictionary *)dict
+{
+    MFDocumentModel *m = [[MFDocumentModel alloc] init];
+    [m replaceContentsWithJSONDictionary:dict];
+    return m;
+}
+
+- (void)replaceContentsWithJSONDictionary:(NSDictionary *)dict
+{
+    if (![dict isKindOfClass:[NSDictionary class]])
+        return;
+    self.title = dict[@"title"] ?: @"Untitled Form";
+    self.isTemplate = [dict[@"isTemplate"] boolValue];
+    self.preferredMode = [dict[@"preferredMode"] integerValue];
+    NSDictionary *ps = dict[@"pageSize"];
+    if (ps)
+        self.pageSize = NSMakeSize([ps[@"w"] doubleValue], [ps[@"h"] doubleValue]);
+    [self.pages removeAllObjects];
+    for (NSDictionary *pd in dict[@"pages"] ?: @[])
+        [self.pages addObject:[MFPage pageWithJSONDictionary:pd]];
+    if (self.pages.count == 0)
+        [self addPage];
+}
+
 + (instancetype)modelWithContentsOfPackageURL:(NSURL *)packageURL error:(NSError **)error
 {
     NSURL *jsonURL = [packageURL URLByAppendingPathComponent:MFDocumentPackageFileName];
@@ -427,19 +451,7 @@ static MFFieldType MFFieldTypeFromString(NSString *s)
                                      userInfo:@{NSLocalizedDescriptionKey: @"Invalid document.json"}];
         return nil;
     }
-    NSDictionary *dict = obj;
-    MFDocumentModel *m = [[MFDocumentModel alloc] init];
-    m.title = dict[@"title"] ?: @"Untitled Form";
-    m.isTemplate = [dict[@"isTemplate"] boolValue];
-    m.preferredMode = [dict[@"preferredMode"] integerValue];
-    NSDictionary *ps = dict[@"pageSize"];
-    if (ps)
-        m.pageSize = NSMakeSize([ps[@"w"] doubleValue], [ps[@"h"] doubleValue]);
-    for (NSDictionary *pd in dict[@"pages"] ?: @[])
-        [m.pages addObject:[MFPage pageWithJSONDictionary:pd]];
-    if (m.pages.count == 0)
-        [m addPage];
-    return m;
+    return [self modelWithJSONDictionary:obj];
 }
 
 - (BOOL)writeToPackageURL:(NSURL *)packageURL error:(NSError **)error

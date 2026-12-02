@@ -8,6 +8,8 @@
 - (void)pageCanvas:(MFPageCanvasView *)canvas didSelectElement:(MFElement *)element;
 @optional
 - (void)pageCanvasDidChangeZoom:(MFPageCanvasView *)canvas;
+/** Register an undo snapshot of the current model before a geometry/delete change. */
+- (void)pageCanvas:(MFPageCanvasView *)canvas prepareUndoWithActionName:(NSString *)name;
 @end
 
 @interface MFPageCanvasView : NSView
@@ -20,6 +22,8 @@
 @property (nonatomic, weak) id<MFPageCanvasViewDelegate> delegate;
 @property (nonatomic, weak) MFElement *selectedElement;
 - (void)reloadFromModel;
+/** Update the on-canvas text color for the selected element without rebuilding the page. */
+- (void)applySelectedTextColor:(NSColor *)color;
 - (void)focusField:(MFElement *)field;
 /** Enlarge selected text/field box to fit its content. */
 - (void)fitSelectedElementToContent;

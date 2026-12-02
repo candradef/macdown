@@ -71,8 +71,11 @@ FOUNDATION_EXPORT NSString * const MFDocumentExtension;
 @property (nonatomic, copy) NSString *title;
 
 + (instancetype)blankLetterDocument;
++ (instancetype)modelWithJSONDictionary:(NSDictionary *)dict;
 + (instancetype)modelWithContentsOfPackageURL:(NSURL *)packageURL error:(NSError **)error;
 - (BOOL)writeToPackageURL:(NSURL *)packageURL error:(NSError **)error;
+/** Replace title/pages/etc. from a JSON dictionary (used for undo/redo). */
+- (void)replaceContentsWithJSONDictionary:(NSDictionary *)dict;
 
 - (MFPage *)addPage;
 - (BOOL)removeElement:(MFElement *)element;
