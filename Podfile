@@ -1,4 +1,4 @@
-platform :osx, "10.8"
+platform :osx, "12.0"
 
 source 'https://github.com/MacDownApp/cocoapods-specs.git'  # Patched libraries.
 source 'https://cdn.cocoapods.org/'
@@ -16,14 +16,31 @@ target "MacDown" do
   pod 'MASPreferences', '~> 1.3'
   pod 'Sparkle', '~> 1.18', :inhibit_warnings => false
 
-  # Locked on 0.4.x until we drop 10.8.
   pod 'PAPreferences', '~> 0.4'
 end
 
 target "MacDownTests" do
   pod 'PAPreferences', '~> 0.4'
+  pod 'hoedown', '~> 3.0.7', :inhibit_warnings => false
 end
 
 target "macdown-cmd" do
   pod 'GBCli', '~> 1.1'
+end
+
+post_install do |installer|
+  installer.pods_project.build_configurations.each do |config|
+    config.build_settings['MACOSX_DEPLOYMENT_TARGET'] = '12.0'
+  end
+  installer.pods_project.targets.each do |target|
+    target.build_configurations.each do |config|
+      config.build_settings['MACOSX_DEPLOYMENT_TARGET'] = '12.0'
+    end
+  end
+  # Also stamp xcconfigs so Xcode cannot keep stale 10.x values.
+  Dir.glob(File.join(installer.sandbox.root, 'Target Support Files', '**', '*.xcconfig')).each do |path|
+    contents = File.read(path)
+    next if contents.include?('MACOSX_DEPLOYMENT_TARGET = 12.0')
+    File.open(path, 'a') { |f| f.puts("\nMACOSX_DEPLOYMENT_TARGET = 12.0\n") }
+  end
 end

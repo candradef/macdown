@@ -7,6 +7,13 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		09F59FE30CDF423DA6F4AFA4 /* MFDocumentModel.m in Sources */ = {isa = PBXBuildFile; fileRef = B74CABE816834FBAB9EB579E /* MFDocumentModel.m */; };
+		4C8AF73292F54AF1ADA8F957 /* MFPrintHTMLRenderer.m in Sources */ = {isa = PBXBuildFile; fileRef = 751EB513ED7F480BAF6AC31F /* MFPrintHTMLRenderer.m */; };
+		4C3715B86BB94C84BB2FE230 /* MFMarkdownExporter.m in Sources */ = {isa = PBXBuildFile; fileRef = E8BD1288ED504218AD112FEF /* MFMarkdownExporter.m */; };
+		1C4D740B613846E7B0E720CE /* MFTemplateStore.m in Sources */ = {isa = PBXBuildFile; fileRef = 8B4B7D1442484C99AD28533C /* MFTemplateStore.m */; };
+		13650DA098F44E38B288F19F /* MFPageCanvasView.m in Sources */ = {isa = PBXBuildFile; fileRef = 5D5EFFFCF14E49A8BE0611FB /* MFPageCanvasView.m */; };
+		985E17D604F946319ED359C3 /* MFDocument.m in Sources */ = {isa = PBXBuildFile; fileRef = CC1B24A04652479B8E959391 /* MFDocument.m */; };
+		F6F502D8668E493D81023B22 /* MFDocumentModelTests.m in Sources */ = {isa = PBXBuildFile; fileRef = E54B4EFA87094DC5A15B3C60 /* MFDocumentModelTests.m */; };
 		1F002A23195B3DAE008B8D93 /* MPRenderer.m in Sources */ = {isa = PBXBuildFile; fileRef = 1F002A22195B3DAE008B8D93 /* MPRenderer.m */; };
 		1F0D9D65194AC7CF008E1856 /* NSString+Lookup.m in Sources */ = {isa = PBXBuildFile; fileRef = 1F0D9D5F194AC7CF008E1856 /* NSString+Lookup.m */; };
 		1F0D9D66194AC7CF008E1856 /* NSTextView+Autocomplete.m in Sources */ = {isa = PBXBuildFile; fileRef = 1F0D9D61194AC7CF008E1856 /* NSTextView+Autocomplete.m */; };
@@ -29,6 +36,9 @@
 		1F0F3BFC195F75F200FC0B3B /* MathJax in Resources */ = {isa = PBXBuildFile; fileRef = 1F0F3BFB195F75F200FC0B3B /* MathJax */; };
 		1F23A92119928E650052DB78 /* MPMathJaxListener.m in Sources */ = {isa = PBXBuildFile; fileRef = 1F23A92019928E650052DB78 /* MPMathJaxListener.m */; };
 		1F25E1C31A50F4F10029371D /* MPColorTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 1F25E1C21A50F4F10029371D /* MPColorTests.m */; };
+		CA0000010F01A00100000001 /* MPMarkdownRenderTests.m in Sources */ = {isa = PBXBuildFile; fileRef = CA0000010F01A00100000002 /* MPMarkdownRenderTests.m */; };
+		CA0000010F01A00100000003 /* MPDocumentTabbing.m in Sources */ = {isa = PBXBuildFile; fileRef = CA0000010F01A00100000004 /* MPDocumentTabbing.m */; };
+		CA0000010F01A00100000005 /* MPDocumentTabbingTests.m in Sources */ = {isa = PBXBuildFile; fileRef = CA0000010F01A00100000006 /* MPDocumentTabbingTests.m */; };
 		1F2649B01A7406DB00EF6AF3 /* NSDocumentController+Document.m in Sources */ = {isa = PBXBuildFile; fileRef = 1F2649AF1A7406DB00EF6AF3 /* NSDocumentController+Document.m */; };
 		1F27896B1973BEB100EE696A /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = 1F2789691973BEB100EE696A /* Localizable.strings */; };
 		1F3386E61A6B999600FC88C4 /* DOMNode+Text.m in Sources */ = {isa = PBXBuildFile; fileRef = 1F3386E51A6B999600FC88C4 /* DOMNode+Text.m */; };
@@ -149,6 +159,19 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		25C16CA2AC1C48E0B405D620 /* MFDocumentModel.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = MFDocumentModel.h; sourceTree = "<group>"; };
+		B74CABE816834FBAB9EB579E /* MFDocumentModel.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = MFDocumentModel.m; sourceTree = "<group>"; };
+		37EC055B285748E2B81EB345 /* MFPrintHTMLRenderer.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = MFPrintHTMLRenderer.h; sourceTree = "<group>"; };
+		751EB513ED7F480BAF6AC31F /* MFPrintHTMLRenderer.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = MFPrintHTMLRenderer.m; sourceTree = "<group>"; };
+		FC8B99736AF44D5FB5A662F7 /* MFMarkdownExporter.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = MFMarkdownExporter.h; sourceTree = "<group>"; };
+		E8BD1288ED504218AD112FEF /* MFMarkdownExporter.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = MFMarkdownExporter.m; sourceTree = "<group>"; };
+		FAE424F0ACD14829B62A3670 /* MFTemplateStore.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = MFTemplateStore.h; sourceTree = "<group>"; };
+		8B4B7D1442484C99AD28533C /* MFTemplateStore.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = MFTemplateStore.m; sourceTree = "<group>"; };
+		4B7BEF497F0C4727A3756514 /* MFPageCanvasView.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = MFPageCanvasView.h; sourceTree = "<group>"; };
+		5D5EFFFCF14E49A8BE0611FB /* MFPageCanvasView.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = MFPageCanvasView.m; sourceTree = "<group>"; };
+		0FE67DE6DA5C44C29A8A9DAC /* MFDocument.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = MFDocument.h; sourceTree = "<group>"; };
+		CC1B24A04652479B8E959391 /* MFDocument.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = MFDocument.m; sourceTree = "<group>"; };
+		E54B4EFA87094DC5A15B3C60 /* MFDocumentModelTests.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = MFDocumentModelTests.m; sourceTree = "<group>"; };
 		0D0EC0DE9FEA22F962083921 /* Pods-MacDownTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-MacDownTests.release.xcconfig"; path = "Pods/Target Support Files/Pods-MacDownTests/Pods-MacDownTests.release.xcconfig"; sourceTree = "<group>"; };
 		1A198D1BA59D710201DD3BC8 /* Pods-MacDown.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-MacDown.debug.xcconfig"; path = "Pods/Target Support Files/Pods-MacDown/Pods-MacDown.debug.xcconfig"; sourceTree = "<group>"; };
 		1F002A21195B3DAE008B8D93 /* MPRenderer.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = MPRenderer.h; sourceTree = "<group>"; };
@@ -231,6 +254,10 @@
 		1F23A91F19928E650052DB78 /* MPMathJaxListener.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = MPMathJaxListener.h; sourceTree = "<group>"; };
 		1F23A92019928E650052DB78 /* MPMathJaxListener.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = MPMathJaxListener.m; sourceTree = "<group>"; };
 		1F25E1C21A50F4F10029371D /* MPColorTests.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = MPColorTests.m; sourceTree = "<group>"; };
+		CA0000010F01A00100000002 /* MPMarkdownRenderTests.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = MPMarkdownRenderTests.m; sourceTree = "<group>"; };
+		CA0000010F01A00100000004 /* MPDocumentTabbing.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = MPDocumentTabbing.m; sourceTree = "<group>"; };
+		CA0000010F01A00100000007 /* MPDocumentTabbing.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = MPDocumentTabbing.h; sourceTree = "<group>"; };
+		CA0000010F01A00100000006 /* MPDocumentTabbingTests.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = MPDocumentTabbingTests.m; sourceTree = "<group>"; };
 		1F2649AE1A7406DB00EF6AF3 /* NSDocumentController+Document.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "NSDocumentController+Document.h"; sourceTree = "<group>"; };
 		1F2649AF1A7406DB00EF6AF3 /* NSDocumentController+Document.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = "NSDocumentController+Document.m"; sourceTree = "<group>"; };
 		1F2ABCFC1F381089005FB620 /* pt-BR */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "pt-BR"; path = "Localization/pt-BR.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
@@ -561,6 +588,24 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		F3D920A665004DA0A87E5CA5 /* Design */ = {
+			isa = PBXGroup;
+			children = (
+				25C16CA2AC1C48E0B405D620 /* MFDocumentModel.h */,
+				B74CABE816834FBAB9EB579E /* MFDocumentModel.m */,
+				37EC055B285748E2B81EB345 /* MFPrintHTMLRenderer.h */,
+				751EB513ED7F480BAF6AC31F /* MFPrintHTMLRenderer.m */,
+				FC8B99736AF44D5FB5A662F7 /* MFMarkdownExporter.h */,
+				E8BD1288ED504218AD112FEF /* MFMarkdownExporter.m */,
+				FAE424F0ACD14829B62A3670 /* MFTemplateStore.h */,
+				8B4B7D1442484C99AD28533C /* MFTemplateStore.m */,
+				4B7BEF497F0C4727A3756514 /* MFPageCanvasView.h */,
+				5D5EFFFCF14E49A8BE0611FB /* MFPageCanvasView.m */,
+			);
+			name = Design;
+			path = Code/Design;
+			sourceTree = "<group>";
+		};
 		1F0D9D5D194AC7CF008E1856 /* Extension */ = {
 			isa = PBXGroup;
 			children = (
@@ -603,6 +648,8 @@
 				1F5A370F1C868EC0006E63E7 /* MPPlugIn.m */,
 				1F0D9D63194AC7CF008E1856 /* MPUtilities.h */,
 				1F0D9D64194AC7CF008E1856 /* MPUtilities.m */,
+				CA0000010F01A00100000007 /* MPDocumentTabbing.h */,
+				CA0000010F01A00100000004 /* MPDocumentTabbing.m */,
 			);
 			name = Utility;
 			path = Code/Utility;
@@ -642,6 +689,8 @@
 				1F64CCC8195F5AB900CE619A /* MPAsset.m */,
 				1F002A21195B3DAE008B8D93 /* MPRenderer.h */,
 				1F002A22195B3DAE008B8D93 /* MPRenderer.m */,
+				0FE67DE6DA5C44C29A8A9DAC /* MFDocument.h */,
+				CC1B24A04652479B8E959391 /* MFDocument.m */,
 				1F0D9D91194AC852008E1856 /* MPDocument.h */,
 				1F0D9D92194AC852008E1856 /* MPDocument.m */,
 				1F0D9D83194AC83C008E1856 /* MPDocument.xib */,
@@ -815,6 +864,7 @@
 			isa = PBXGroup;
 			children = (
 				1F0D9D62194AC7CF008E1856 /* Utility */,
+				F3D920A665004DA0A87E5CA5 /* Design */,
 				1F0D9D5D194AC7CF008E1856 /* Extension */,
 				1F396E6319B0EA17000D3EFC /* View */,
 				1F9A14E7194EE24600D1C6A9 /* Application */,
@@ -843,6 +893,9 @@
 			children = (
 				1FF1420319A8A24800CF8A6A /* MPUtilityTests.m */,
 				1F25E1C21A50F4F10029371D /* MPColorTests.m */,
+				CA0000010F01A00100000002 /* MPMarkdownRenderTests.m */,
+				E54B4EFA87094DC5A15B3C60 /* MFDocumentModelTests.m */,
+				CA0000010F01A00100000006 /* MPDocumentTabbingTests.m */,
 				1FCDCA311944F96E00B1F966 /* MPPreferencesTests.m */,
 				1FFF301C1948A5320009AF24 /* MPStringLookupTests.m */,
 				1FFEB31819729F7C00B2254F /* MPAssetTests.m */,
@@ -1191,12 +1244,10 @@
 			inputPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-MacDown/Pods-MacDown-frameworks.sh",
 				"${PODS_ROOT}/Sparkle/Sparkle.framework",
-				"${PODS_ROOT}/Sparkle/Sparkle.framework.dSYM",
 			);
 			name = "[CP] Embed Pods Frameworks";
 			outputPaths = (
 				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/Sparkle.framework",
-				"${DWARF_DSYM_FOLDER_PATH}/Sparkle.framework.dSYM",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
@@ -1237,6 +1288,7 @@
 				1F23A92119928E650052DB78 /* MPMathJaxListener.m in Sources */,
 				1F2649B01A7406DB00EF6AF3 /* NSDocumentController+Document.m in Sources */,
 				1F0D9D67194AC7CF008E1856 /* MPUtilities.m in Sources */,
+				CA0000010F01A00100000003 /* MPDocumentTabbing.m in Sources */,
 				852D523C1E260A6400BA7162 /* MPTerminalPreferencesViewController.m in Sources */,
 				1F0D9D78194AC7F7008E1856 /* MPHtmlPreferencesViewController.m in Sources */,
 				1F0D9D7C194AC7F7008E1856 /* MPPreferences.m in Sources */,
@@ -1254,6 +1306,12 @@
 				1F002A23195B3DAE008B8D93 /* MPRenderer.m in Sources */,
 				1FBBD4CB194CA36500BB3C88 /* hoedown_html_patch.c in Sources */,
 				1F8A8364195346B200B6BF69 /* pmh_styleparser.c in Sources */,
+				09F59FE30CDF423DA6F4AFA4 /* MFDocumentModel.m in Sources */,
+				4C8AF73292F54AF1ADA8F957 /* MFPrintHTMLRenderer.m in Sources */,
+				4C3715B86BB94C84BB2FE230 /* MFMarkdownExporter.m in Sources */,
+				1C4D740B613846E7B0E720CE /* MFTemplateStore.m in Sources */,
+				13650DA098F44E38B288F19F /* MFPageCanvasView.m in Sources */,
+				985E17D604F946319ED359C3 /* MFDocument.m in Sources */,
 				1F0D9D93194AC852008E1856 /* MPDocument.m in Sources */,
 				1F96BD801E584A03005E0456 /* MPHomebrewSubprocessController.m in Sources */,
 				1F0D9D76194AC7F7008E1856 /* MPEditorPreferencesViewController.m in Sources */,
@@ -1273,6 +1331,9 @@
 				1FF1420419A8A24800CF8A6A /* MPUtilityTests.m in Sources */,
 				1FFEB3271972DAB400B2254F /* MPHTMLTabularizeTests.m in Sources */,
 				1F25E1C31A50F4F10029371D /* MPColorTests.m in Sources */,
+				CA0000010F01A00100000001 /* MPMarkdownRenderTests.m in Sources */,
+				F6F502D8668E493D81023B22 /* MFDocumentModelTests.m in Sources */,
+				CA0000010F01A00100000005 /* MPDocumentTabbingTests.m in Sources */,
 				1FFF301D1948A5320009AF24 /* MPStringLookupTests.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -1699,7 +1760,8 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				MACOSX_DEPLOYMENT_TARGET = 10.8;
+				MACOSX_DEPLOYMENT_TARGET = 12.0;
+				USER_HEADER_SEARCH_PATHS = "$(SRCROOT)/MacDown/Code/**";
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = macosx;
 			};
@@ -1744,7 +1806,8 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				MACOSX_DEPLOYMENT_TARGET = 10.8;
+				MACOSX_DEPLOYMENT_TARGET = 12.0;
+				USER_HEADER_SEARCH_PATHS = "$(SRCROOT)/MacDown/Code/**";
 				SDKROOT = macosx;
 			};
 			name = Release;
@@ -1759,7 +1822,8 @@
 				GCC_PRECOMPILE_PREFIX_HEADER = YES;
 				GCC_PREFIX_HEADER = "MacDown/Code/MacDown-Prefix.pch";
 				INFOPLIST_FILE = "MacDown/MacDown-Info.plist";
-				MACOSX_DEPLOYMENT_TARGET = 10.8;
+				MACOSX_DEPLOYMENT_TARGET = 12.0;
+				USER_HEADER_SEARCH_PATHS = "$(SRCROOT)/MacDown/Code/**";
 				PRODUCT_BUNDLE_IDENTIFIER = "com.uranusjr.${PRODUCT_NAME:rfc1034identifier:lower}-debug";
 				PRODUCT_NAME = MacDown;
 				SDKROOT = macosx;
@@ -1777,7 +1841,8 @@
 				GCC_PRECOMPILE_PREFIX_HEADER = YES;
 				GCC_PREFIX_HEADER = "MacDown/Code/MacDown-Prefix.pch";
 				INFOPLIST_FILE = "MacDown/MacDown-Info.plist";
-				MACOSX_DEPLOYMENT_TARGET = 10.8;
+				MACOSX_DEPLOYMENT_TARGET = 12.0;
+				USER_HEADER_SEARCH_PATHS = "$(SRCROOT)/MacDown/Code/**";
 				PRODUCT_BUNDLE_IDENTIFIER = "com.uranusjr.${PRODUCT_NAME:rfc1034identifier:lower}";
 				PRODUCT_NAME = MacDown;
 				SDKROOT = macosx;
@@ -1807,7 +1872,8 @@
 					"$(inherited)",
 					"$(USER_LIBRARY_DIR)/Developer/Xcode/DerivedData/MacDown-ggdtxvuybojeqbhjydkhilziizrv/Build/Products/Debug",
 				);
-				MACOSX_DEPLOYMENT_TARGET = 10.8;
+				MACOSX_DEPLOYMENT_TARGET = 12.0;
+				USER_HEADER_SEARCH_PATHS = "$(SRCROOT)/MacDown/Code/**";
 				PRODUCT_BUNDLE_IDENTIFIER = "com.uranusjr.${PRODUCT_NAME:rfc1034identifier:lower}";
 				PRODUCT_NAME = MacDownTests;
 				TEST_HOST = "$(BUNDLE_LOADER)";
@@ -1833,7 +1899,8 @@
 					"$(inherited)",
 					"$(USER_LIBRARY_DIR)/Developer/Xcode/DerivedData/MacDown-ggdtxvuybojeqbhjydkhilziizrv/Build/Products/Debug",
 				);
-				MACOSX_DEPLOYMENT_TARGET = 10.8;
+				MACOSX_DEPLOYMENT_TARGET = 12.0;
+				USER_HEADER_SEARCH_PATHS = "$(SRCROOT)/MacDown/Code/**";
 				PRODUCT_BUNDLE_IDENTIFIER = "com.uranusjr.${PRODUCT_NAME:rfc1034identifier:lower}";
 				PRODUCT_NAME = MacDownTests;
 				TEST_HOST = "$(BUNDLE_LOADER)";

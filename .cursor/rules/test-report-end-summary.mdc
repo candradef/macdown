@@ -1,0 +1,13 @@
+---
+description: MyForms / MacDown test runs — one end summary only
+alwaysApply: true
+---
+
+# Test reporting: end summary only
+
+When running the MyForms / MacDown feature backlog (`docs/TEST-macdown-features.md`) or any sandbox-style test pass:
+
+1. **Work quietly** — do not dump Pass/Fail tables after each section while the run continues.
+2. **One summary at the end** (or when blocked and stopping) covering every section touched: Step / Result / Notes.
+3. Include Pass, Fail, Needs Carlos, N/A, and exact failure or notice text.
+4. Carlos should not have to scroll the chat to reconstruct results.

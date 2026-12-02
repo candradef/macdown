@@ -30,6 +30,7 @@
 #import "MPMathJaxListener.h"
 #import "WebView+WebViewPrivateHeaders.h"
 #import "MPToolbarController.h"
+#import "MPDocumentTabbing.h"
 #import <JavaScriptCore/JavaScriptCore.h>
 
 static NSString * const kMPDefaultAutosaveName = @"Untitled";
@@ -362,20 +363,26 @@ static void (^MPGetPreviewLoadingCompletionHandler(MPDocument *doc))()
 
     NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
 
-    // All files use their absolute path to keep their window states.
+    NSWindow *window = controller.window;
+
+    // Shared frame for the tab group (per-file autosave forced separate windows).
     NSString *autosaveName = kMPDefaultAutosaveName;
-    if (self.fileURL)
-        autosaveName = self.fileURL.absoluteString;
-    controller.window.frameAutosaveName = autosaveName;
+    window.frameAutosaveName = autosaveName;
     self.autosaveName = autosaveName;
 
     // Perform initial resizing manually because for some reason untitled
     // documents do not pick up the autosaved frame automatically in 10.10.
+    // Do this before tabbing so we do not yank an existing tab group's frame.
     NSString *rectString = MPRectStringForAutosaveName(autosaveName);
-    if (!rectString)
-        rectString = MPRectStringForAutosaveName(kMPDefaultAutosaveName);
     if (rectString)
-        [controller.window setFrameFromString:rectString];
+        [window setFrameFromString:rectString];
+
+    // Force-join existing document windows as tabs (ignores "Never" system pref).
+    MPAttachWindowToDocumentTabGroup(window);
+    // Window may not be in NSApp.windows yet during nib load; retry next turn.
+    dispatch_async(dispatch_get_main_queue(), ^{
+        MPAttachWindowToDocumentTabGroup(window);
+    });
 
     self.highlighter =
         [[HGMarkdownHighlighter alloc] initWithTextView:self.editor

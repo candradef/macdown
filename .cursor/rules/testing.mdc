@@ -1,0 +1,20 @@
+---
+description: Require tests alongside MyForms / MacDown feature work
+alwaysApply: true
+---
+
+# Testing with features
+
+When adding or changing MyForms / MacDown behavior:
+
+1. **Ship tests with the feature** — do not leave new logic untested until “later.”
+2. **Unit tests** go in `MacDownTests/` (XCTest). Prefer helpers/models/render/print logic over UI wiring.
+3. **Feature backlog** — add or update steps in `docs/TEST-macdown-features.md` for anything Carlos or the agent should click through (open, preview, export, print, LLC forms).
+4. **Fixtures** for sample documents live in `Tools/test-fixtures/`.
+5. **Run unit tests** after related changes:
+
+   ```bash
+   ./Tools/run-tests.sh
+   ```
+
+6. UI-only layout/labels do not need XCTest unless they encode business rules; still keep logic behind helpers when possible.

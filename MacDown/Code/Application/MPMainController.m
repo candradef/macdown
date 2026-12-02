@@ -20,6 +20,9 @@
 #import "MPHtmlPreferencesViewController.h"
 #import "MPTerminalPreferencesViewController.h"
 #import "MPDocument.h"
+#import "MFDocument.h"
+#import "MFDocumentModel.h"
+#import "MFTemplateStore.h"
 
 
 static NSString * const kMPTreatLastSeenStampKey = @"treatLastSeenStamp";
@@ -44,9 +47,15 @@ NS_INLINE void MPOpenBundledFile(NSString *resource, NSString *extension)
      ^(NSDocument *document, BOOL wasOpen, NSError *error) {
          if (!document || wasOpen || error)
              return;
+         // Only maximize standalone windows; resizing splits tabs apart.
          NSRect frame = [NSScreen mainScreen].visibleFrame;
          for (NSWindowController *wc in document.windowControllers)
-             [wc.window setFrame:frame display:YES];
+         {
+             NSWindow *window = wc.window;
+             if (window.tabbedWindows.count > 1)
+                 continue;
+             [window setFrame:frame display:YES];
+         }
      }];
 }
 
@@ -102,6 +111,10 @@ NS_INLINE void treat()
 
 - (void)applicationDidFinishLaunching:(NSNotification *)notification
 {
+    [NSWindow setAllowsAutomaticWindowTabbing:YES];
+    [MFTemplateStore installSampleContractIfNeeded:NULL];
+    [self installMyFormsMenuItems];
+
     // Using private API [WebCache setDisabled:YES] to disable WebView's cache
     id webCacheClass = (id)NSClassFromString(@"WebCache");
     if (webCacheClass) {
@@ -170,9 +183,15 @@ NS_INLINE void treat()
      ^(NSDocument *document, BOOL wasOpen, NSError *error) {
          if (!document || wasOpen || error)
              return;
+         // Only maximize standalone windows; resizing splits tabs apart.
          NSRect frame = [NSScreen mainScreen].visibleFrame;
          for (NSWindowController *wc in document.windowControllers)
-             [wc.window setFrame:frame display:YES];
+         {
+             NSWindow *window = wc.window;
+             if (window.tabbedWindows.count > 1)
+                 continue;
+             [window setFrame:frame display:YES];
+         }
      }];
 
 }
@@ -269,6 +288,113 @@ NS_INLINE void treat()
     return [NSBundle mainBundle].infoDictionary[@"SUFeedURL"];
 }
 
+
+#pragma mark - MyForms
+
+- (void)installMyFormsMenuItems
+{
+    NSMenu *fileMenu = nil;
+    for (NSMenuItem *item in NSApp.mainMenu.itemArray) {
+        if ([item.title isEqualToString:@"File"] || [item.title hasPrefix:@"File"]) {
+            fileMenu = item.submenu;
+            break;
+        }
+    }
+    if (!fileMenu)
+        return;
+
+    NSMenuItem *newForm = [[NSMenuItem alloc] initWithTitle:@"New Form"
+                                                     action:@selector(newMyFormsDocument:)
+                                              keyEquivalent:@"n"];
+    newForm.keyEquivalentModifierMask = NSEventModifierFlagCommand | NSEventModifierFlagShift;
+    newForm.target = self;
+
+    NSMenuItem *fromTemplate = [[NSMenuItem alloc] initWithTitle:@"New from Template…"
+                                                          action:@selector(newFromTemplate:)
+                                                   keyEquivalent:@"n"];
+    fromTemplate.keyEquivalentModifierMask =
+        NSEventModifierFlagCommand | NSEventModifierFlagShift | NSEventModifierFlagOption;
+    fromTemplate.target = self;
+
+    NSMenuItem *newMarkdown = [[NSMenuItem alloc] initWithTitle:@"New Markdown Document"
+                                                         action:@selector(newMarkdownDocument:)
+                                                  keyEquivalent:@""];
+    newMarkdown.target = self;
+
+    // Insert after the first New item if present
+    NSInteger insertAt = 0;
+    for (NSInteger i = 0; i < fileMenu.numberOfItems; i++) {
+        NSMenuItem *it = [fileMenu itemAtIndex:i];
+        if (it.action == @selector(newDocument:)) {
+            insertAt = i + 1;
+            break;
+        }
+    }
+    [fileMenu insertItem:newForm atIndex:insertAt];
+    [fileMenu insertItem:fromTemplate atIndex:insertAt + 1];
+    [fileMenu insertItem:newMarkdown atIndex:insertAt + 2];
+    [fileMenu insertItem:[NSMenuItem separatorItem] atIndex:insertAt + 3];
+}
+
+- (IBAction)newMyFormsDocument:(id)sender
+{
+    NSError *error = nil;
+    [[NSDocumentController sharedDocumentController]
+        openUntitledDocumentAndDisplay:YES error:&error];
+    // Default type is MFDocument via Info.plist ordering
+    if (error)
+        NSLog(@"New Form failed: %@", error);
+}
+
+- (IBAction)newMarkdownDocument:(id)sender
+{
+    NSError *error = nil;
+    MPDocument *doc = [[NSDocumentController sharedDocumentController]
+        makeUntitledDocumentOfType:@"net.daringfireball.markdown" error:&error];
+    if (doc) {
+        [[NSDocumentController sharedDocumentController] addDocument:doc];
+        [doc makeWindowControllers];
+        [doc showWindows];
+    } else if (error) {
+        NSLog(@"New Markdown failed: %@", error);
+    }
+}
+
+- (IBAction)newFromTemplate:(id)sender
+{
+    NSArray<NSURL *> *templates = [MFTemplateStore availableTemplateURLs];
+    if (!templates.count) {
+        NSAlert *alert = [[NSAlert alloc] init];
+        alert.messageText = @"No templates found";
+        alert.informativeText = @"Create a form in Design mode and save it as a template first.";
+        [alert runModal];
+        return;
+    }
+
+    NSAlert *alert = [[NSAlert alloc] init];
+    alert.messageText = @"New from Template";
+    alert.informativeText = @"Choose a canned form/contract to fill out.";
+    [alert addButtonWithTitle:@"Open"];
+    [alert addButtonWithTitle:@"Cancel"];
+    NSPopUpButton *popup = [[NSPopUpButton alloc] initWithFrame:NSMakeRect(0, 0, 320, 26) pullsDown:NO];
+    for (NSURL *url in templates)
+        [popup addItemWithTitle:url.lastPathComponent];
+    alert.accessoryView = popup;
+    if ([alert runModal] != NSAlertFirstButtonReturn)
+        return;
+
+    NSURL *chosen = templates[(NSUInteger)popup.indexOfSelectedItem];
+    [[NSDocumentController sharedDocumentController]
+        openDocumentWithContentsOfURL:chosen display:YES completionHandler:
+     ^(NSDocument *document, BOOL documentWasAlreadyOpen, NSError *error) {
+         if (![document isKindOfClass:[MFDocument class]])
+             return;
+         MFDocument *form = (MFDocument *)document;
+         form.formModel.isTemplate = YES;
+         form.editingMode = MFDocumentModeFill;
+         form.formModel.preferredMode = MFDocumentModeFill;
+     }];
+}
 
 #pragma mark - Private
 
