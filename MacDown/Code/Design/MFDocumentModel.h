@@ -75,6 +75,7 @@ FOUNDATION_EXPORT NSString * const MFDocumentExtension;
 - (BOOL)writeToPackageURL:(NSURL *)packageURL error:(NSError **)error;
 
 - (MFPage *)addPage;
+- (BOOL)removeElement:(MFElement *)element;
 - (MFElement *)addTextBoxOnPage:(MFPage *)page frame:(NSRect)frame;
 - (MFElement *)addShapeOnPage:(MFPage *)page frame:(NSRect)frame;
 - (MFElement *)addFieldOnPage:(MFPage *)page

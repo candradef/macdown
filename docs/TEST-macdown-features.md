@@ -13,6 +13,10 @@ Agent and Carlos use this like the HOA Portal zips backlog.
 2. Scheme **MacDown**, destination **My Mac**.
 3. Prefer a fresh untitled doc or open a fixture from `Tools/test-fixtures/`.
 
+**Two different UIs (don’t mix them up)**
+- **`.md` file** (classic MacDown): left = editable markdown, right = **read-only** preview. Toolbar edits the left pane.
+- **Word-like forms**: **File → New Form** or **File → New from Template…** (`.myforms` canvas). That is where you click the page and type like Office — not the markdown preview pane.
+
 ---
 
 ## 0.1.0 — Baseline: build, unit tests, open app
@@ -115,13 +119,17 @@ Pass: multiple documents share one window via tabs; closing a tab does not quit 
 
 Unit: `MFDocumentModelTests` (serialize, fields, HTML, markdown, sample fixture).
 
-1. File → **New Form** (or ⌘⇧N) → Design mode page canvas appears.
-2. Toolbar **Text** / **Field** / **Shape** / **Image** — add each; drag/resize in Design mode.
-3. Select a text box → change **Text color** in inspector → color updates.
-4. Select a field → set key + Required → persists after save/reopen.
-5. Save as `/tmp/demo.myforms` → reopen → elements restored.
+1. File → **New Form** (or ⌘⇧N) → Design mode page canvas appears with **grid** + margin guides.
+2. Toolbar shows SF Symbol icons for **Text** / **Field** / **Shape** / **Image** / markdown / print.
+3. Select a text box → click a **color swatch** in the right inspector (no floating Colors window) → text color updates.
+4. Type in a heading box → box **grows**; or use **Fit box to text**. Drag the **blue corner** to resize manually. **Drag the edge** to move; **click again** (or Return / double-click) to type inside a selected box.
+5. Select a box → **Delete** toolbar / **Delete box** / Delete key removes it.
+6. Long convert: inspector shows **Page N of M** with **Prev/Next** (and **Add page**).
+7. **Zoom − / Zoom +** (toolbar or inspector), slider, trackpad pinch, or **⌘− / ⌘+ / ⌘0**. With **Zoom with window size** on (default), widening the window zooms the Letter page so text stays readable on a large display.
+8. Select a field → set key + Required → persists after save/reopen.
+8. Save as `/tmp/demo.myforms` → reopen → elements restored.
 
-Pass: design tools work; `.myforms` round-trips.
+Pass: design tools work; `.myforms` round-trips; editing/paging/delete usable.
 
 ---
 
@@ -144,6 +152,20 @@ Pass: fill → required gate → print; template stays blank; markdown export wo
 2. Open `Tools/test-fixtures/sample-markdown.md` → preview OK; tabs still behave (0.1.7).
 
 Pass: markdown path unchanged beside MyForms docs.
+
+---
+
+## 0.2.3 — Markdown ↔ Form conversion
+
+Unit: `MFMarkdownImporterTests` (import + round-trip export).
+
+1. Open `Tools/test-fixtures/sample-markdown.md` (classic preview).
+2. File → **Convert Front Markdown to Form** → editable `.myforms` canvas opens with headings/text boxes (Design mode).
+3. Edit a text box on the canvas → toolbar **As Markdown** → classic MacDown window opens with updated content (headings preserved where possible).
+4. File → **Convert Markdown to Form…** → pick any `.md` → same conversion via open panel.
+5. On a form, toolbar **Save .md** writes a markdown file without replacing the `.myforms`.
+
+Pass: both directions work; original `.md` left unchanged unless you save over it.
 
 ---
 

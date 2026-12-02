@@ -283,6 +283,27 @@ static MFFieldType MFFieldTypeFromString(NSString *s)
     return p;
 }
 
+- (BOOL)removeElement:(MFElement *)element
+{
+    if (!element)
+        return NO;
+    for (MFPage *page in self.pages) {
+        NSUInteger idx = [page.elements indexOfObject:element];
+        if (idx != NSNotFound) {
+            [page.elements removeObjectAtIndex:idx];
+            return YES;
+        }
+        // Match by id in case of copied identity issues
+        for (MFElement *e in [page.elements copy]) {
+            if ([e.elementId isEqualToString:element.elementId]) {
+                [page.elements removeObject:e];
+                return YES;
+            }
+        }
+    }
+    return NO;
+}
+
 - (NSInteger)nextZIndexOnPage:(MFPage *)page
 {
     NSInteger z = 0;

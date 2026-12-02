@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		FE7FAB22964F4420AA8682FF /* MFMarkdownImporter.m in Sources */ = {isa = PBXBuildFile; fileRef = F91F63DB7C99480489F0D8CA /* MFMarkdownImporter.m */; };
+		3D6B4A12D47144F4BEF4FC32 /* MFMarkdownImporterTests.m in Sources */ = {isa = PBXBuildFile; fileRef = CAB75A197F154413ABCB8C25 /* MFMarkdownImporterTests.m */; };
 		09F59FE30CDF423DA6F4AFA4 /* MFDocumentModel.m in Sources */ = {isa = PBXBuildFile; fileRef = B74CABE816834FBAB9EB579E /* MFDocumentModel.m */; };
 		4C8AF73292F54AF1ADA8F957 /* MFPrintHTMLRenderer.m in Sources */ = {isa = PBXBuildFile; fileRef = 751EB513ED7F480BAF6AC31F /* MFPrintHTMLRenderer.m */; };
 		4C3715B86BB94C84BB2FE230 /* MFMarkdownExporter.m in Sources */ = {isa = PBXBuildFile; fileRef = E8BD1288ED504218AD112FEF /* MFMarkdownExporter.m */; };
@@ -159,6 +161,9 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		15C32A69CF37448DBCC15575 /* MFMarkdownImporter.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = MFMarkdownImporter.h; sourceTree = "<group>"; };
+		F91F63DB7C99480489F0D8CA /* MFMarkdownImporter.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = MFMarkdownImporter.m; sourceTree = "<group>"; };
+		CAB75A197F154413ABCB8C25 /* MFMarkdownImporterTests.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = MFMarkdownImporterTests.m; sourceTree = "<group>"; };
 		25C16CA2AC1C48E0B405D620 /* MFDocumentModel.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = MFDocumentModel.h; sourceTree = "<group>"; };
 		B74CABE816834FBAB9EB579E /* MFDocumentModel.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = MFDocumentModel.m; sourceTree = "<group>"; };
 		37EC055B285748E2B81EB345 /* MFPrintHTMLRenderer.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = MFPrintHTMLRenderer.h; sourceTree = "<group>"; };
@@ -599,6 +604,8 @@
 				E8BD1288ED504218AD112FEF /* MFMarkdownExporter.m */,
 				FAE424F0ACD14829B62A3670 /* MFTemplateStore.h */,
 				8B4B7D1442484C99AD28533C /* MFTemplateStore.m */,
+				15C32A69CF37448DBCC15575 /* MFMarkdownImporter.h */,
+				F91F63DB7C99480489F0D8CA /* MFMarkdownImporter.m */,
 				4B7BEF497F0C4727A3756514 /* MFPageCanvasView.h */,
 				5D5EFFFCF14E49A8BE0611FB /* MFPageCanvasView.m */,
 			);
@@ -895,6 +902,7 @@
 				1F25E1C21A50F4F10029371D /* MPColorTests.m */,
 				CA0000010F01A00100000002 /* MPMarkdownRenderTests.m */,
 				E54B4EFA87094DC5A15B3C60 /* MFDocumentModelTests.m */,
+				CAB75A197F154413ABCB8C25 /* MFMarkdownImporterTests.m */,
 				CA0000010F01A00100000006 /* MPDocumentTabbingTests.m */,
 				1FCDCA311944F96E00B1F966 /* MPPreferencesTests.m */,
 				1FFF301C1948A5320009AF24 /* MPStringLookupTests.m */,
@@ -1309,6 +1317,7 @@
 				09F59FE30CDF423DA6F4AFA4 /* MFDocumentModel.m in Sources */,
 				4C8AF73292F54AF1ADA8F957 /* MFPrintHTMLRenderer.m in Sources */,
 				4C3715B86BB94C84BB2FE230 /* MFMarkdownExporter.m in Sources */,
+				FE7FAB22964F4420AA8682FF /* MFMarkdownImporter.m in Sources */,
 				1C4D740B613846E7B0E720CE /* MFTemplateStore.m in Sources */,
 				13650DA098F44E38B288F19F /* MFPageCanvasView.m in Sources */,
 				985E17D604F946319ED359C3 /* MFDocument.m in Sources */,
@@ -1333,6 +1342,7 @@
 				1F25E1C31A50F4F10029371D /* MPColorTests.m in Sources */,
 				CA0000010F01A00100000001 /* MPMarkdownRenderTests.m in Sources */,
 				F6F502D8668E493D81023B22 /* MFDocumentModelTests.m in Sources */,
+				3D6B4A12D47144F4BEF4FC32 /* MFMarkdownImporterTests.m in Sources */,
 				CA0000010F01A00100000005 /* MPDocumentTabbingTests.m in Sources */,
 				1FFF301D1948A5320009AF24 /* MPStringLookupTests.m in Sources */,
 			);

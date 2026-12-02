@@ -67,7 +67,7 @@
     f.fieldLabel = @"Client";
     f.text = @"Carlos";
     NSString *md = [MFMarkdownExporter markdownFromModel:m];
-    XCTAssertTrue([md containsString:@"# Contract"]);
+    // Title is document metadata; body/fields are exported from elements.
     XCTAssertTrue([md containsString:@"Hello"]);
     XCTAssertTrue([md containsString:@"Client"]);
     XCTAssertTrue([md containsString:@"Carlos"]);

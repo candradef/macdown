@@ -22,6 +22,7 @@
 #import "MPDocument.h"
 #import "MFDocument.h"
 #import "MFDocumentModel.h"
+#import "MFMarkdownImporter.h"
 #import "MFTemplateStore.h"
 
 
@@ -321,6 +322,17 @@ NS_INLINE void treat()
                                                   keyEquivalent:@""];
     newMarkdown.target = self;
 
+    NSMenuItem *mdToForm = [[NSMenuItem alloc] initWithTitle:@"Convert Markdown to Form…"
+                                                      action:@selector(convertMarkdownFileToForm:)
+                                               keyEquivalent:@"e"];
+    mdToForm.keyEquivalentModifierMask = NSEventModifierFlagCommand | NSEventModifierFlagShift;
+    mdToForm.target = self;
+
+    NSMenuItem *frontToForm = [[NSMenuItem alloc] initWithTitle:@"Convert Front Markdown to Form"
+                                                         action:@selector(convertFrontMarkdownToForm:)
+                                                  keyEquivalent:@""];
+    frontToForm.target = self;
+
     // Insert after the first New item if present
     NSInteger insertAt = 0;
     for (NSInteger i = 0; i < fileMenu.numberOfItems; i++) {
@@ -334,6 +346,9 @@ NS_INLINE void treat()
     [fileMenu insertItem:fromTemplate atIndex:insertAt + 1];
     [fileMenu insertItem:newMarkdown atIndex:insertAt + 2];
     [fileMenu insertItem:[NSMenuItem separatorItem] atIndex:insertAt + 3];
+    [fileMenu insertItem:mdToForm atIndex:insertAt + 4];
+    [fileMenu insertItem:frontToForm atIndex:insertAt + 5];
+    [fileMenu insertItem:[NSMenuItem separatorItem] atIndex:insertAt + 6];
 }
 
 - (IBAction)newMyFormsDocument:(id)sender
@@ -358,6 +373,53 @@ NS_INLINE void treat()
     } else if (error) {
         NSLog(@"New Markdown failed: %@", error);
     }
+}
+
+- (IBAction)convertMarkdownFileToForm:(id)sender
+{
+    NSOpenPanel *panel = [NSOpenPanel openPanel];
+    panel.allowedFileTypes = @[@"md", @"markdown", @"txt"];
+    panel.allowsMultipleSelection = NO;
+    panel.message = @"Choose a Markdown file to open as an editable MyForms document.";
+    if ([panel runModal] != NSModalResponseOK)
+        return;
+    NSError *error = nil;
+    MFDocumentModel *model =
+        [MFMarkdownImporter modelWithContentsOfMarkdownURL:panel.URL error:&error];
+    if (!model) {
+        NSAlert *alert = [[NSAlert alloc] init];
+        alert.messageText = @"Could not convert Markdown";
+        alert.informativeText = error.localizedDescription ?: @"Unknown error";
+        [alert runModal];
+        return;
+    }
+    [MFDocument openDocumentWithModel:model];
+}
+
+- (IBAction)convertFrontMarkdownToForm:(id)sender
+{
+    NSDocument *current = NSDocumentController.sharedDocumentController.currentDocument;
+    if (![current isKindOfClass:[MPDocument class]]) {
+        NSAlert *alert = [[NSAlert alloc] init];
+        alert.messageText = @"No Markdown document in front";
+        alert.informativeText = @"Open a .md file first, or use File → Convert Markdown to Form…";
+        [alert runModal];
+        return;
+    }
+    MPDocument *mdDoc = (MPDocument *)current;
+    NSString *title = mdDoc.displayName.stringByDeletingPathExtension ?: @"Converted Form";
+    MFDocumentModel *model =
+        [MFMarkdownImporter modelFromMarkdown:mdDoc.markdown title:title];
+    [MFDocument openDocumentWithModel:model];
+}
+
+- (BOOL)validateMenuItem:(NSMenuItem *)menuItem
+{
+    if (menuItem.action == @selector(convertFrontMarkdownToForm:)) {
+        return [NSDocumentController.sharedDocumentController.currentDocument
+                isKindOfClass:[MPDocument class]];
+    }
+    return YES;
 }
 
 - (IBAction)newFromTemplate:(id)sender
